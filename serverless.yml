@@ -5,10 +5,14 @@ provider:
   runtime: nodejs18.x
   region: us-east-1
   environment:
-    CUSTOMERS_TABLE: CustomersTable
-    ORDERS_TABLE: OrdersTable
+    CUSTOMERS_TABLE: ${env:CUSTOMERS_TABLE}
+    ORDERS_TABLE: ${env:ORDERS_TABLE}
+    JWT_SECRET: ${env:JWT_SECRET}
+    COGNITO_USER_POOL_ID: !Ref CognitoUserPool
+    COGNITO_CLIENT_ID: !Ref CognitoAppClient
   iamRoleStatements:
-    - Effect: "Allow"
+    # DynamoDB permissions
+    - Effect: Allow
       Action:
         - dynamodb:PutItem
         - dynamodb:GetItem
@@ -20,79 +24,141 @@ provider:
         - arn:aws:dynamodb:${self:provider.region}:*:table/CustomersTable
         - arn:aws:dynamodb:${self:provider.region}:*:table/OrdersTable
         - arn:aws:dynamodb:${self:provider.region}:*:table/OrdersTable/index/CustomerOrdersIndex
+    # Cognito permissions
+    - Effect: Allow
+      Action:
+        - cognito-idp:SignUp
+        - cognito-idp:AdminConfirmSignUp
+        - cognito-idp:InitiateAuth
+        - cognito-idp:AdminInitiateAuth
+        - cognito-idp:AdminGetUser
+      Resource: "*"
 
 plugins:
   - serverless-offline
+  - serverless-dotenv-plugin
 
 functions:
   # ---- Customers ----
   createCustomer:
     handler: customers.createCustomer
+    timeout: 10
     events:
       - http:
           path: customers
           method: post
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
 
   getCustomer:
     handler: customers.getCustomer
+    timeout: 10
     events:
       - http:
           path: customers/{id}
           method: get
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
           
   updateCustomer:
     handler: customers.updateCustomer
+    timeout: 10
     events:
       - http:
           path: customers/{id}
           method: put
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
           
   deleteCustomer:
     handler: customers.deleteCustomer
+    timeout: 10
     events:
       - http:
           path: customers/{id}
           method: delete
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
 
   # ---- Orders ----
   createOrder:
     handler: orders.createOrder
+    timeout: 10
     events:
       - http:
           path: orders
           method: post
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
           
   getOrdersByCustomer:
     handler: orders.getOrdersByCustomer
+    timeout: 10
     events:
       - http:
           path: customers/{id}/orders
           method: get
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
           
   updateOrder:
     handler: orders.updateOrder
+    timeout: 10
     events:
       - http:
           path: orders/{id}
           method: put
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
           
   deleteOrder:
     handler: orders.deleteOrder
+    timeout: 10
     events:
       - http:
           path: orders/{id}
           method: delete
           cors: true
+          authorizer:
+            type: COGNITO_USER_POOLS
+            authorizerId: !Ref ApiGatewayAuthorizer
+
+  # ---- Authentication ----
+  signup:
+    handler: Auth/signup.signup
+    timeout: 10
+    events:
+      - http:
+          path: signup
+          method: post
+          cors: true
+
+  login:
+    handler: Auth/login.login
+    timeout: 10
+    events:
+      - http:
+          path: login
+          method: post
+          cors: true
 
 resources:
   Resources:
+    # DynamoDB Tables
     CustomersTable:
       Type: AWS::DynamoDB::Table
       Properties:
@@ -125,3 +191,36 @@ resources:
                 KeyType: HASH
             Projection:
               ProjectionType: ALL
+
+    # Cognito User Pool
+    CognitoUserPool:
+      Type: AWS::Cognito::UserPool
+      Properties:
+        UserPoolName: CustomerOrderUserPool
+        AutoVerifiedAttributes:
+          - email
+        UsernameAttributes:
+          - email
+
+    # Cognito App Client
+    CognitoAppClient:
+      Type: AWS::Cognito::UserPoolClient
+      Properties:
+        ClientName: CustomerOrderAppClient
+        UserPoolId: !Ref CognitoUserPool
+        GenerateSecret: false
+        ExplicitAuthFlows:
+          - ADMIN_NO_SRP_AUTH
+          - USER_PASSWORD_AUTH
+
+    # API Gateway Authorizer
+    ApiGatewayAuthorizer:
+      Type: AWS::ApiGateway::Authorizer
+      Properties:
+        Name: CognitoAuthorizer
+        Type: COGNITO_USER_POOLS
+        IdentitySource: method.request.header.Authorization
+        RestApiId:
+          Ref: ApiGatewayRestApi
+        ProviderARNs:
+          - !GetAtt CognitoUserPool.Arn
