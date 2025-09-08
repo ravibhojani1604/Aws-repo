@@ -1,0 +1,127 @@
+service: customer-order-service
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  environment:
+    CUSTOMERS_TABLE: CustomersTable
+    ORDERS_TABLE: OrdersTable
+  iamRoleStatements:
+    - Effect: "Allow"
+      Action:
+        - dynamodb:PutItem
+        - dynamodb:GetItem
+        - dynamodb:UpdateItem
+        - dynamodb:DeleteItem
+        - dynamodb:Query
+        - dynamodb:Scan
+      Resource:
+        - arn:aws:dynamodb:${self:provider.region}:*:table/CustomersTable
+        - arn:aws:dynamodb:${self:provider.region}:*:table/OrdersTable
+        - arn:aws:dynamodb:${self:provider.region}:*:table/OrdersTable/index/CustomerOrdersIndex
+
+plugins:
+  - serverless-offline
+
+functions:
+  # ---- Customers ----
+  createCustomer:
+    handler: customers.createCustomer
+    events:
+      - http:
+          path: customers
+          method: post
+          cors: true
+
+  getCustomer:
+    handler: customers.getCustomer
+    events:
+      - http:
+          path: customers/{id}
+          method: get
+          cors: true
+          
+  updateCustomer:
+    handler: customers.updateCustomer
+    events:
+      - http:
+          path: customers/{id}
+          method: put
+          cors: true
+          
+  deleteCustomer:
+    handler: customers.deleteCustomer
+    events:
+      - http:
+          path: customers/{id}
+          method: delete
+          cors: true
+
+  # ---- Orders ----
+  createOrder:
+    handler: orders.createOrder
+    events:
+      - http:
+          path: orders
+          method: post
+          cors: true
+          
+  getOrdersByCustomer:
+    handler: orders.getOrdersByCustomer
+    events:
+      - http:
+          path: customers/{id}/orders
+          method: get
+          cors: true
+          
+  updateOrder:
+    handler: orders.updateOrder
+    events:
+      - http:
+          path: orders/{id}
+          method: put
+          cors: true
+          
+  deleteOrder:
+    handler: orders.deleteOrder
+    events:
+      - http:
+          path: orders/{id}
+          method: delete
+          cors: true
+
+resources:
+  Resources:
+    CustomersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: CustomersTable
+        AttributeDefinitions:
+          - AttributeName: customerId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: customerId
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+
+    OrdersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: OrdersTable
+        AttributeDefinitions:
+          - AttributeName: orderId
+            AttributeType: S
+          - AttributeName: customerId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: orderId
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
+        GlobalSecondaryIndexes: 
+          - IndexName: CustomerOrdersIndex
+            KeySchema:
+              - AttributeName: customerId
+                KeyType: HASH
+            Projection:
+              ProjectionType: ALL
