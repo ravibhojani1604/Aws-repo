@@ -2,7 +2,7 @@ import { DynamoDBClient, PutItemCommand, GetItemCommand, UpdateItemCommand, Dele
 import { v4 as uuidv4 } from "uuid";
 import { unmarshall } from "@aws-sdk/util-dynamodb";
 
-const client = new DynamoDBClient({ region: "us-east-1" });
+const client = new DynamoDBClient({ region: process.env.AWS_REGION});
 
 export const createCustomer = async (event) => {
   const body = JSON.parse(event.body);

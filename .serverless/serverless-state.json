@@ -10,7 +10,14 @@
       "region": "us-east-1",
       "environment": {
         "CUSTOMERS_TABLE": "CustomersTable",
-        "ORDERS_TABLE": "OrdersTable"
+        "ORDERS_TABLE": "OrdersTable",
+        "JWT_SECRET": "_nrcrew_aws",
+        "COGNITO_USER_POOL_ID": {
+          "Ref": "CognitoUserPool"
+        },
+        "COGNITO_CLIENT_ID": {
+          "Ref": "CognitoAppClient"
+        }
       },
       "iamRoleStatements": [
         {
@@ -28,6 +35,17 @@
             "arn:aws:dynamodb:us-east-1:*:table/OrdersTable",
             "arn:aws:dynamodb:us-east-1:*:table/OrdersTable/index/CustomerOrdersIndex"
           ]
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "cognito-idp:SignUp",
+            "cognito-idp:AdminConfirmSignUp",
+            "cognito-idp:InitiateAuth",
+            "cognito-idp:AdminInitiateAuth",
+            "cognito-idp:AdminGetUser"
+          ],
+          "Resource": "*"
         }
       ],
       "stage": "dev",
@@ -82,6 +100,18 @@
             "Type": "AWS::Logs::LogGroup",
             "Properties": {
               "LogGroupName": "/aws/lambda/customer-order-service-dev-deleteOrder"
+            }
+          },
+          "SignupLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/customer-order-service-dev-signup"
+            }
+          },
+          "LoginLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/customer-order-service-dev-login"
             }
           },
           "IamRoleLambdaExecution": {
@@ -144,6 +174,9 @@
                       },
                       {
                         "$ref": "$[\"service\"][\"provider\"][\"iamRoleStatements\"][0]"
+                      },
+                      {
+                        "$ref": "$[\"service\"][\"provider\"][\"iamRoleStatements\"][1]"
                       }
                     ]
                   }
@@ -165,22 +198,39 @@
               }
             }
           },
+          "CommonLibsLambdaLayer": {
+            "Type": "AWS::Lambda::LayerVersion",
+            "Properties": {
+              "Content": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
+                "S3Key": "serverless/customer-order-service/dev/1757326286708-2025-09-08T10:11:26.708Z/commonLibs.zip"
+              },
+              "LayerName": "commonLibs"
+            }
+          },
           "CreateCustomerLambdaFunction": {
             "Type": "AWS::Lambda::Function",
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "customers.createCustomer",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-createCustomer",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -188,7 +238,12 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "CreateCustomerLogGroup"
@@ -199,17 +254,24 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "customers.getCustomer",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-getCustomer",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -217,7 +279,12 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "GetCustomerLogGroup"
@@ -228,17 +295,24 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "customers.updateCustomer",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-updateCustomer",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -246,7 +320,12 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "UpdateCustomerLogGroup"
@@ -257,17 +336,24 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "customers.deleteCustomer",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-deleteCustomer",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -275,7 +361,12 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "DeleteCustomerLogGroup"
@@ -286,17 +377,24 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "orders.createOrder",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-createOrder",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -304,7 +402,12 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "CreateOrderLogGroup"
@@ -315,17 +418,24 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "orders.getOrdersByCustomer",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-getOrdersByCustomer",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -333,7 +443,12 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "GetOrdersByCustomerLogGroup"
@@ -344,17 +459,24 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "orders.updateOrder",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-updateOrder",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -362,7 +484,12 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "UpdateOrderLogGroup"
@@ -373,17 +500,24 @@
             "Properties": {
               "Code": {
                 "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-                "S3Key": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z/customer-order-service.zip"
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
               },
               "Handler": "orders.deleteOrder",
               "Runtime": "nodejs18.x",
               "FunctionName": "customer-order-service-dev-deleteOrder",
               "MemorySize": 1024,
-              "Timeout": 6,
+              "Timeout": 10,
               "Environment": {
                 "Variables": {
                   "CUSTOMERS_TABLE": "CustomersTable",
-                  "ORDERS_TABLE": "OrdersTable"
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
                 }
               },
               "Role": {
@@ -391,90 +525,197 @@
                   "IamRoleLambdaExecution",
                   "Arn"
                 ]
-              }
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
             },
             "DependsOn": [
               "DeleteOrderLogGroup"
             ]
           },
-          "CreateCustomerLambdaVersionySIFu95AbYC3d9gf1vWHOBn4G5OfQd5Fjmkn4A38o": {
+          "SignupLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
+              },
+              "Handler": "Auth/signup.signup",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "customer-order-service-dev-signup",
+              "MemorySize": 1024,
+              "Timeout": 10,
+              "Environment": {
+                "Variables": {
+                  "CUSTOMERS_TABLE": "CustomersTable",
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
+            },
+            "DependsOn": [
+              "SignupLogGroup"
+            ]
+          },
+          "LoginLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
+                "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
+              },
+              "Handler": "Auth/login.login",
+              "Runtime": "nodejs18.x",
+              "FunctionName": "customer-order-service-dev-login",
+              "MemorySize": 1024,
+              "Timeout": 10,
+              "Environment": {
+                "Variables": {
+                  "CUSTOMERS_TABLE": "CustomersTable",
+                  "ORDERS_TABLE": "OrdersTable",
+                  "JWT_SECRET": "_nrcrew_aws",
+                  "COGNITO_USER_POOL_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_USER_POOL_ID\"]"
+                  },
+                  "COGNITO_CLIENT_ID": {
+                    "$ref": "$[\"service\"][\"provider\"][\"environment\"][\"COGNITO_CLIENT_ID\"]"
+                  }
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              },
+              "Layers": [
+                {
+                  "Ref": "CommonLibsLambdaLayer"
+                }
+              ]
+            },
+            "DependsOn": [
+              "LoginLogGroup"
+            ]
+          },
+          "CreateCustomerLambdaVersiona5Dwpxsj7ktFBkkwdx9RUzfFPOkG9UyGZMuMi3m8A": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "CreateCustomerLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
-          "GetCustomerLambdaVersion08F0aL8W8d9xwafss6GiN7p6q9ipnNrbgXIlscTZJJY": {
+          "GetCustomerLambdaVersionuYU27gXBc67WrhQo0xSvW44qAuWqzSl6oHvKGp7CXZY": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "GetCustomerLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
-          "UpdateCustomerLambdaVersionrpF1sKxjUB9wFqzAIY838cE9z5ePUGQSqaAeFEIPyjY": {
+          "UpdateCustomerLambdaVersiong8qp8utdPoLwR6VZVuNzNb6EykLcrteFvWMihgpJSY": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "UpdateCustomerLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
-          "DeleteCustomerLambdaVersiondepJRt3jxT6e8x0r83NhGuOHJ0shtj0oFLXM47nEZE": {
+          "DeleteCustomerLambdaVersionuof4aBJXud3T6Gw7MEytKOPkcHZwh0iJS6P9vjCac": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "DeleteCustomerLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
-          "CreateOrderLambdaVersionNqlNepqdrVCYqn8mCEvexdJPobmRf91nXdYZqvVU": {
+          "CreateOrderLambdaVersion3SNZCLYEyInIqayjWl8oKnjaOQFuzgISlIEEjV0zbE": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "CreateOrderLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
-          "GetOrdersByCustomerLambdaVersionYV3389Adx7BXJ10dvqJmwbSuNE4proONe5VBW0Xgwfw": {
+          "GetOrdersByCustomerLambdaVersionoudFGoIoZ4Rsogh8CFNA5z5iH4ds5sL9whNS3Rko": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "GetOrdersByCustomerLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
-          "UpdateOrderLambdaVersionJ4wLbqMWRATbGnN8qRTmcmV1Rm6ixro8Gu4ZEuRe4": {
+          "UpdateOrderLambdaVersioniTkVxktduMfOUx29ye38zJ3C4iCNVYx35YJ94y5Xek": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "UpdateOrderLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
-          "DeleteOrderLambdaVersiontaJZvAp2ise5tU9YeDMN2GnyAuOG2zrH2QSv4Yicc": {
+          "DeleteOrderLambdaVersionPd94i30VFNaVHXOxPwmQCFCj53XHg1Cr4Oh3v6Ts": {
             "Type": "AWS::Lambda::Version",
             "DeletionPolicy": "Retain",
             "Properties": {
               "FunctionName": {
                 "Ref": "DeleteOrderLambdaFunction"
               },
-              "CodeSha256": "BlXLJUk4D29KClB2rLMcQBAklMK2CepLDTPoSt8AuHA="
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
+            }
+          },
+          "SignupLambdaVersionTPcdMo72wXPeHVKKSuPPEi7eyZnjqFY7jYS43D1j24": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SignupLambdaFunction"
+              },
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
+            }
+          },
+          "LoginLambdaVersionHywtGgq8FpNWeJl0xd6xUdIpspoX47Om9arK8To": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "LoginLambdaFunction"
+              },
+              "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
             }
           },
           "ApiGatewayRestApi": {
@@ -550,6 +791,36 @@
                 "Ref": "ApiGatewayResourceOrders"
               },
               "PathPart": "{id}",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceSignup": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "signup",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceLogin": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "login",
               "RestApiId": {
                 "Ref": "ApiGatewayRestApi"
               }
@@ -780,6 +1051,96 @@
               }
             }
           },
+          "ApiGatewayMethodSignupOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceSignup"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodLoginOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceLogin"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
           "ApiGatewayMethodCustomersPost": {
             "Type": "AWS::ApiGateway::Method",
             "Properties": {
@@ -792,7 +1153,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -838,7 +1202,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -884,7 +1251,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -930,7 +1300,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -976,7 +1349,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -1022,7 +1398,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -1068,7 +1447,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -1114,7 +1496,10 @@
                 "Ref": "ApiGatewayRestApi"
               },
               "ApiKeyRequired": false,
-              "AuthorizationType": "NONE",
+              "AuthorizationType": "COGNITO_USER_POOLS",
+              "AuthorizerId": {
+                "Ref": "ApiGatewayAuthorizer"
+              },
               "Integration": {
                 "IntegrationHttpMethod": "POST",
                 "Type": "AWS_PROXY",
@@ -1148,7 +1533,99 @@
               "DeleteOrderLambdaPermissionApiGateway"
             ]
           },
-          "ApiGatewayDeployment1757137753554": {
+          "ApiGatewayMethodSignupPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceSignup"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": false,
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "SignupLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "SignupLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodLoginPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceLogin"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": false,
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "LoginLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "LoginLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayDeployment1757326631831": {
             "Type": "AWS::ApiGateway::Deployment",
             "Properties": {
               "RestApiId": {
@@ -1162,6 +1639,8 @@
               "ApiGatewayMethodOrdersOptions",
               "ApiGatewayMethodCustomersIdVarOrdersOptions",
               "ApiGatewayMethodOrdersIdVarOptions",
+              "ApiGatewayMethodSignupOptions",
+              "ApiGatewayMethodLoginOptions",
               "ApiGatewayMethodCustomersPost",
               "ApiGatewayMethodCustomersIdVarGet",
               "ApiGatewayMethodCustomersIdVarPut",
@@ -1169,7 +1648,9 @@
               "ApiGatewayMethodOrdersPost",
               "ApiGatewayMethodCustomersIdVarOrdersGet",
               "ApiGatewayMethodOrdersIdVarPut",
-              "ApiGatewayMethodOrdersIdVarDelete"
+              "ApiGatewayMethodOrdersIdVarDelete",
+              "ApiGatewayMethodSignupPost",
+              "ApiGatewayMethodLoginPost"
             ]
           },
           "CreateCustomerLambdaPermissionApiGateway": {
@@ -1468,6 +1949,80 @@
               }
             }
           },
+          "SignupLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SignupLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "LoginLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "LoginLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
           "CustomersTable": {
             "Type": "AWS::DynamoDB::Table",
             "Properties": {
@@ -1523,6 +2078,51 @@
                 }
               ]
             }
+          },
+          "CognitoUserPool": {
+            "Type": "AWS::Cognito::UserPool",
+            "Properties": {
+              "UserPoolName": "CustomerOrderUserPool",
+              "AutoVerifiedAttributes": [
+                "email"
+              ],
+              "UsernameAttributes": [
+                "email"
+              ]
+            }
+          },
+          "CognitoAppClient": {
+            "Type": "AWS::Cognito::UserPoolClient",
+            "Properties": {
+              "ClientName": "CustomerOrderAppClient",
+              "UserPoolId": {
+                "Ref": "CognitoUserPool"
+              },
+              "GenerateSecret": false,
+              "ExplicitAuthFlows": [
+                "ADMIN_NO_SRP_AUTH",
+                "USER_PASSWORD_AUTH"
+              ]
+            }
+          },
+          "ApiGatewayAuthorizer": {
+            "Type": "AWS::ApiGateway::Authorizer",
+            "Properties": {
+              "Name": "CognitoAuthorizer",
+              "Type": "COGNITO_USER_POOLS",
+              "IdentitySource": "method.request.header.Authorization",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ProviderARNs": [
+                {
+                  "Fn::GetAtt": [
+                    "CognitoUserPool",
+                    "Arn"
+                  ]
+                }
+              ]
+            }
           }
         },
         "Outputs": {
@@ -1532,10 +2132,33 @@
               "Name": "sls-customer-order-service-dev-ServerlessDeploymentBucketName"
             }
           },
+          "CommonLibsLambdaLayerQualifiedArn": {
+            "Description": "Current Lambda layer version",
+            "Value": {
+              "Ref": "CommonLibsLambdaLayer"
+            },
+            "Export": {
+              "Name": "sls-customer-order-service-dev-CommonLibsLambdaLayerQualifiedArn"
+            }
+          },
+          "CommonLibsLambdaLayerHash": {
+            "Description": "Current Lambda layer hash",
+            "Value": "212638225d1344e94603bfde67f231f0476030cc",
+            "Export": {
+              "Name": "sls-customer-order-service-dev-CommonLibsLambdaLayerHash"
+            }
+          },
+          "CommonLibsLambdaLayerS3Key": {
+            "Description": "Current Lambda layer S3Key",
+            "Value": "serverless/customer-order-service/dev/1757326286708-2025-09-08T10:11:26.708Z/commonLibs.zip",
+            "Export": {
+              "Name": "sls-customer-order-service-dev-CommonLibsLambdaLayerS3Key"
+            }
+          },
           "CreateCustomerLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "CreateCustomerLambdaVersionySIFu95AbYC3d9gf1vWHOBn4G5OfQd5Fjmkn4A38o"
+              "Ref": "CreateCustomerLambdaVersiona5Dwpxsj7ktFBkkwdx9RUzfFPOkG9UyGZMuMi3m8A"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-CreateCustomerLambdaFunctionQualifiedArn"
@@ -1544,7 +2167,7 @@
           "GetCustomerLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "GetCustomerLambdaVersion08F0aL8W8d9xwafss6GiN7p6q9ipnNrbgXIlscTZJJY"
+              "Ref": "GetCustomerLambdaVersionuYU27gXBc67WrhQo0xSvW44qAuWqzSl6oHvKGp7CXZY"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-GetCustomerLambdaFunctionQualifiedArn"
@@ -1553,7 +2176,7 @@
           "UpdateCustomerLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "UpdateCustomerLambdaVersionrpF1sKxjUB9wFqzAIY838cE9z5ePUGQSqaAeFEIPyjY"
+              "Ref": "UpdateCustomerLambdaVersiong8qp8utdPoLwR6VZVuNzNb6EykLcrteFvWMihgpJSY"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-UpdateCustomerLambdaFunctionQualifiedArn"
@@ -1562,7 +2185,7 @@
           "DeleteCustomerLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "DeleteCustomerLambdaVersiondepJRt3jxT6e8x0r83NhGuOHJ0shtj0oFLXM47nEZE"
+              "Ref": "DeleteCustomerLambdaVersionuof4aBJXud3T6Gw7MEytKOPkcHZwh0iJS6P9vjCac"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-DeleteCustomerLambdaFunctionQualifiedArn"
@@ -1571,7 +2194,7 @@
           "CreateOrderLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "CreateOrderLambdaVersionNqlNepqdrVCYqn8mCEvexdJPobmRf91nXdYZqvVU"
+              "Ref": "CreateOrderLambdaVersion3SNZCLYEyInIqayjWl8oKnjaOQFuzgISlIEEjV0zbE"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-CreateOrderLambdaFunctionQualifiedArn"
@@ -1580,7 +2203,7 @@
           "GetOrdersByCustomerLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "GetOrdersByCustomerLambdaVersionYV3389Adx7BXJ10dvqJmwbSuNE4proONe5VBW0Xgwfw"
+              "Ref": "GetOrdersByCustomerLambdaVersionoudFGoIoZ4Rsogh8CFNA5z5iH4ds5sL9whNS3Rko"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-GetOrdersByCustomerLambdaFunctionQualifiedArn"
@@ -1589,7 +2212,7 @@
           "UpdateOrderLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "UpdateOrderLambdaVersionJ4wLbqMWRATbGnN8qRTmcmV1Rm6ixro8Gu4ZEuRe4"
+              "Ref": "UpdateOrderLambdaVersioniTkVxktduMfOUx29ye38zJ3C4iCNVYx35YJ94y5Xek"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-UpdateOrderLambdaFunctionQualifiedArn"
@@ -1598,10 +2221,28 @@
           "DeleteOrderLambdaFunctionQualifiedArn": {
             "Description": "Current Lambda function version",
             "Value": {
-              "Ref": "DeleteOrderLambdaVersiontaJZvAp2ise5tU9YeDMN2GnyAuOG2zrH2QSv4Yicc"
+              "Ref": "DeleteOrderLambdaVersionPd94i30VFNaVHXOxPwmQCFCj53XHg1Cr4Oh3v6Ts"
             },
             "Export": {
               "Name": "sls-customer-order-service-dev-DeleteOrderLambdaFunctionQualifiedArn"
+            }
+          },
+          "SignupLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SignupLambdaVersionTPcdMo72wXPeHVKKSuPPEi7eyZnjqFY7jYS43D1j24"
+            },
+            "Export": {
+              "Name": "sls-customer-order-service-dev-SignupLambdaFunctionQualifiedArn"
+            }
+          },
+          "LoginLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "LoginLambdaVersionHywtGgq8FpNWeJl0xd6xUdIpspoX47Om9arK8To"
+            },
+            "Export": {
+              "Name": "sls-customer-order-service-dev-LoginLambdaFunctionQualifiedArn"
             }
           },
           "ServiceEndpoint": {
@@ -1635,12 +2276,17 @@
       "vpc": {}
     },
     "plugins": [
-      "serverless-offline"
+      "serverless-offline",
+      "serverless-dotenv-plugin"
     ],
     "pluginsData": {},
     "functions": {
       "createCustomer": {
         "handler": "customers.createCustomer",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"CreateCustomerLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1663,6 +2309,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1670,13 +2326,16 @@
         "name": "customer-order-service-dev-createCustomer",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "CreateCustomerLambdaVersionySIFu95AbYC3d9gf1vWHOBn4G5OfQd5Fjmkn4A38o"
+        "versionLogicalId": "CreateCustomerLambdaVersiona5Dwpxsj7ktFBkkwdx9RUzfFPOkG9UyGZMuMi3m8A"
       },
       "getCustomer": {
         "handler": "customers.getCustomer",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"GetCustomerLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1699,6 +2358,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1706,13 +2375,16 @@
         "name": "customer-order-service-dev-getCustomer",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "GetCustomerLambdaVersion08F0aL8W8d9xwafss6GiN7p6q9ipnNrbgXIlscTZJJY"
+        "versionLogicalId": "GetCustomerLambdaVersionuYU27gXBc67WrhQo0xSvW44qAuWqzSl6oHvKGp7CXZY"
       },
       "updateCustomer": {
         "handler": "customers.updateCustomer",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"UpdateCustomerLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1735,6 +2407,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1742,13 +2424,16 @@
         "name": "customer-order-service-dev-updateCustomer",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "UpdateCustomerLambdaVersionrpF1sKxjUB9wFqzAIY838cE9z5ePUGQSqaAeFEIPyjY"
+        "versionLogicalId": "UpdateCustomerLambdaVersiong8qp8utdPoLwR6VZVuNzNb6EykLcrteFvWMihgpJSY"
       },
       "deleteCustomer": {
         "handler": "customers.deleteCustomer",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"DeleteCustomerLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1771,6 +2456,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1778,13 +2473,16 @@
         "name": "customer-order-service-dev-deleteCustomer",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "DeleteCustomerLambdaVersiondepJRt3jxT6e8x0r83NhGuOHJ0shtj0oFLXM47nEZE"
+        "versionLogicalId": "DeleteCustomerLambdaVersionuof4aBJXud3T6Gw7MEytKOPkcHZwh0iJS6P9vjCac"
       },
       "createOrder": {
         "handler": "orders.createOrder",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"CreateOrderLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1807,6 +2505,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1814,13 +2522,16 @@
         "name": "customer-order-service-dev-createOrder",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "CreateOrderLambdaVersionNqlNepqdrVCYqn8mCEvexdJPobmRf91nXdYZqvVU"
+        "versionLogicalId": "CreateOrderLambdaVersion3SNZCLYEyInIqayjWl8oKnjaOQFuzgISlIEEjV0zbE"
       },
       "getOrdersByCustomer": {
         "handler": "orders.getOrdersByCustomer",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"GetOrdersByCustomerLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1843,6 +2554,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1850,13 +2571,16 @@
         "name": "customer-order-service-dev-getOrdersByCustomer",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "GetOrdersByCustomerLambdaVersionYV3389Adx7BXJ10dvqJmwbSuNE4proONe5VBW0Xgwfw"
+        "versionLogicalId": "GetOrdersByCustomerLambdaVersionoudFGoIoZ4Rsogh8CFNA5z5iH4ds5sL9whNS3Rko"
       },
       "updateOrder": {
         "handler": "orders.updateOrder",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"UpdateOrderLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1879,6 +2603,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1886,13 +2620,16 @@
         "name": "customer-order-service-dev-updateOrder",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "UpdateOrderLambdaVersionJ4wLbqMWRATbGnN8qRTmcmV1Rm6ixro8Gu4ZEuRe4"
+        "versionLogicalId": "UpdateOrderLambdaVersioniTkVxktduMfOUx29ye38zJ3C4iCNVYx35YJ94y5Xek"
       },
       "deleteOrder": {
         "handler": "orders.deleteOrder",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"DeleteOrderLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
         "events": [
           {
             "http": {
@@ -1915,6 +2652,16 @@
                 ],
                 "allowCredentials": false
               },
+              "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "managedExternally": false,
+                "authorizerId": {
+                  "Ref": "ApiGatewayAuthorizer"
+                },
+                "resultTtlInSeconds": 300,
+                "identitySource": "method.request.header.Authorization",
+                "claims": []
+              },
               "integration": "AWS_PROXY"
             }
           }
@@ -1922,10 +2669,87 @@
         "name": "customer-order-service-dev-deleteOrder",
         "package": {},
         "memory": 1024,
-        "timeout": 6,
         "runtime": "nodejs18.x",
         "vpc": {},
-        "versionLogicalId": "DeleteOrderLambdaVersiontaJZvAp2ise5tU9YeDMN2GnyAuOG2zrH2QSv4Yicc"
+        "versionLogicalId": "DeleteOrderLambdaVersionPd94i30VFNaVHXOxPwmQCFCj53XHg1Cr4Oh3v6Ts"
+      },
+      "signup": {
+        "handler": "Auth/signup.signup",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"SignupLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
+        "events": [
+          {
+            "http": {
+              "path": "signup",
+              "method": "post",
+              "cors": {
+                "origin": "*",
+                "methods": [
+                  "OPTIONS",
+                  "POST"
+                ],
+                "headers": [
+                  "Content-Type",
+                  "X-Amz-Date",
+                  "Authorization",
+                  "X-Api-Key",
+                  "X-Amz-Security-Token",
+                  "X-Amz-User-Agent",
+                  "X-Amzn-Trace-Id"
+                ],
+                "allowCredentials": false
+              },
+              "integration": "AWS_PROXY"
+            }
+          }
+        ],
+        "name": "customer-order-service-dev-signup",
+        "package": {},
+        "memory": 1024,
+        "runtime": "nodejs18.x",
+        "vpc": {},
+        "versionLogicalId": "SignupLambdaVersionTPcdMo72wXPeHVKKSuPPEi7eyZnjqFY7jYS43D1j24"
+      },
+      "login": {
+        "handler": "Auth/login.login",
+        "layers": {
+          "$ref": "$[\"service\"][\"provider\"][\"compiledCloudFormationTemplate\"][\"Resources\"][\"LoginLambdaFunction\"][\"Properties\"][\"Layers\"]"
+        },
+        "timeout": 10,
+        "events": [
+          {
+            "http": {
+              "path": "login",
+              "method": "post",
+              "cors": {
+                "origin": "*",
+                "methods": [
+                  "OPTIONS",
+                  "POST"
+                ],
+                "headers": [
+                  "Content-Type",
+                  "X-Amz-Date",
+                  "Authorization",
+                  "X-Api-Key",
+                  "X-Amz-Security-Token",
+                  "X-Amz-User-Agent",
+                  "X-Amzn-Trace-Id"
+                ],
+                "allowCredentials": false
+              },
+              "integration": "AWS_PROXY"
+            }
+          }
+        ],
+        "name": "customer-order-service-dev-login",
+        "package": {},
+        "memory": 1024,
+        "runtime": "nodejs18.x",
+        "vpc": {},
+        "versionLogicalId": "LoginLambdaVersionHywtGgq8FpNWeJl0xd6xUdIpspoX47Om9arK8To"
       }
     },
     "resources": {
@@ -1985,6 +2809,51 @@
               }
             ]
           }
+        },
+        "CognitoUserPool": {
+          "Type": "AWS::Cognito::UserPool",
+          "Properties": {
+            "UserPoolName": "CustomerOrderUserPool",
+            "AutoVerifiedAttributes": [
+              "email"
+            ],
+            "UsernameAttributes": [
+              "email"
+            ]
+          }
+        },
+        "CognitoAppClient": {
+          "Type": "AWS::Cognito::UserPoolClient",
+          "Properties": {
+            "ClientName": "CustomerOrderAppClient",
+            "UserPoolId": {
+              "Ref": "CognitoUserPool"
+            },
+            "GenerateSecret": false,
+            "ExplicitAuthFlows": [
+              "ADMIN_NO_SRP_AUTH",
+              "USER_PASSWORD_AUTH"
+            ]
+          }
+        },
+        "ApiGatewayAuthorizer": {
+          "Type": "AWS::ApiGateway::Authorizer",
+          "Properties": {
+            "Name": "CognitoAuthorizer",
+            "Type": "COGNITO_USER_POOLS",
+            "IdentitySource": "method.request.header.Authorization",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ProviderARNs": [
+              {
+                "Fn::GetAtt": [
+                  "CognitoUserPool",
+                  "Arn"
+                ]
+              }
+            ]
+          }
         }
       },
       "Outputs": {}
@@ -1999,6 +2868,15 @@
       "plugins": {
         "$ref": "$[\"service\"][\"plugins\"]"
       },
+      "layers": {
+        "commonLibs": {
+          "path": "layer-common",
+          "package": {
+            "artifact": "C:\\Users\\pc\\OneDrive\\Desktop\\AWS\\AWS_CRUD\\.serverless\\commonLibs.zip"
+          },
+          "artifactAlreadyUploaded": true
+        }
+      },
       "functions": {
         "$ref": "$[\"service\"][\"functions\"]"
       },
@@ -2008,11 +2886,13 @@
     },
     "appId": null,
     "orgId": null,
-    "layers": {},
-    "artifact": "C:\\Users\\pc\\OneDrive\\Desktop\\AWS\\.serverless\\customer-order-service.zip"
+    "layers": {
+      "$ref": "$[\"service\"][\"initialServerlessConfig\"][\"layers\"]"
+    },
+    "artifact": "C:\\Users\\pc\\OneDrive\\Desktop\\AWS\\AWS_CRUD\\.serverless\\customer-order-service.zip"
   },
   "package": {
-    "artifactDirectoryName": "serverless/customer-order-service/dev/1757137787210-2025-09-06T05:49:47.210Z",
+    "artifactDirectoryName": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z",
     "artifact": "customer-order-service.zip"
   }
 }
