@@ -167,12 +167,22 @@
         }
       }
     },
+    "CommonLibsLambdaLayer": {
+      "Type": "AWS::Lambda::LayerVersion",
+      "Properties": {
+        "Content": {
+          "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
+          "S3Key": "serverless/customer-order-service/dev/1757326286708-2025-09-08T10:11:26.708Z/commonLibs.zip"
+        },
+        "LayerName": "commonLibs"
+      }
+    },
     "CreateCustomerLambdaFunction": {
       "Type": "AWS::Lambda::Function",
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "customers.createCustomer",
         "Runtime": "nodejs18.x",
@@ -197,7 +207,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "CreateCustomerLogGroup"
@@ -208,7 +223,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "customers.getCustomer",
         "Runtime": "nodejs18.x",
@@ -233,7 +248,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "GetCustomerLogGroup"
@@ -244,7 +264,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "customers.updateCustomer",
         "Runtime": "nodejs18.x",
@@ -269,7 +289,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "UpdateCustomerLogGroup"
@@ -280,7 +305,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "customers.deleteCustomer",
         "Runtime": "nodejs18.x",
@@ -305,7 +330,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "DeleteCustomerLogGroup"
@@ -316,7 +346,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "orders.createOrder",
         "Runtime": "nodejs18.x",
@@ -341,7 +371,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "CreateOrderLogGroup"
@@ -352,7 +387,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "orders.getOrdersByCustomer",
         "Runtime": "nodejs18.x",
@@ -377,7 +412,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "GetOrdersByCustomerLogGroup"
@@ -388,7 +428,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "orders.updateOrder",
         "Runtime": "nodejs18.x",
@@ -413,7 +453,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "UpdateOrderLogGroup"
@@ -424,7 +469,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "orders.deleteOrder",
         "Runtime": "nodejs18.x",
@@ -449,7 +494,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "DeleteOrderLogGroup"
@@ -460,7 +510,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "Auth/signup.signup",
         "Runtime": "nodejs18.x",
@@ -485,7 +535,12 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "SignupLogGroup"
@@ -496,7 +551,7 @@
       "Properties": {
         "Code": {
           "S3Bucket": "serverless-framework-deployments-us-east-1-dee7184e-3865",
-          "S3Key": "serverless/customer-order-service/dev/1757324085379-2025-09-08T09:34:45.379Z/customer-order-service.zip"
+          "S3Key": "serverless/customer-order-service/dev/1757326658988-2025-09-08T10:17:38.988Z/customer-order-service.zip"
         },
         "Handler": "Auth/login.login",
         "Runtime": "nodejs18.x",
@@ -521,110 +576,115 @@
             "IamRoleLambdaExecution",
             "Arn"
           ]
-        }
+        },
+        "Layers": [
+          {
+            "Ref": "CommonLibsLambdaLayer"
+          }
+        ]
       },
       "DependsOn": [
         "LoginLogGroup"
       ]
     },
-    "CreateCustomerLambdaVersionYD7SPYqhSUabiybz0Bcr6Cp405l67InB46NTpPxbj8U": {
+    "CreateCustomerLambdaVersiona5Dwpxsj7ktFBkkwdx9RUzfFPOkG9UyGZMuMi3m8A": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "CreateCustomerLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "GetCustomerLambdaVersionUsi1qUqATlmWsniVm72KZ9EFBCx3Gx3AzSHeEpPvM": {
+    "GetCustomerLambdaVersionuYU27gXBc67WrhQo0xSvW44qAuWqzSl6oHvKGp7CXZY": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "GetCustomerLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "UpdateCustomerLambdaVersionT4EIZ2HqznHOgPIBlmEpR3Ebtt4Cae4Z0zgxan4vE": {
+    "UpdateCustomerLambdaVersiong8qp8utdPoLwR6VZVuNzNb6EykLcrteFvWMihgpJSY": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "UpdateCustomerLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "DeleteCustomerLambdaVersiondknf5CnfCsh30Z4QAK5x2vGF2odKRB5hHxZxj3irzsE": {
+    "DeleteCustomerLambdaVersionuof4aBJXud3T6Gw7MEytKOPkcHZwh0iJS6P9vjCac": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "DeleteCustomerLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "CreateOrderLambdaVersionkjwAdEAM5aNffWy3NzAP77ag2NCWSTl01JERs60k": {
+    "CreateOrderLambdaVersion3SNZCLYEyInIqayjWl8oKnjaOQFuzgISlIEEjV0zbE": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "CreateOrderLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "GetOrdersByCustomerLambdaVersionR4gHrdFiAGoXgj5fny8GUw72dN6PkgVIyK71RA9GP60": {
+    "GetOrdersByCustomerLambdaVersionoudFGoIoZ4Rsogh8CFNA5z5iH4ds5sL9whNS3Rko": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "GetOrdersByCustomerLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "UpdateOrderLambdaVersionitdcZcaY6gUu2IT3BTAhddsgESho3y3Hn7pvDWQRqOs": {
+    "UpdateOrderLambdaVersioniTkVxktduMfOUx29ye38zJ3C4iCNVYx35YJ94y5Xek": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "UpdateOrderLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "DeleteOrderLambdaVersionmoYC4mxsL5UtJHjnDUewqlUQGm69a2uunhBvdQHI048": {
+    "DeleteOrderLambdaVersionPd94i30VFNaVHXOxPwmQCFCj53XHg1Cr4Oh3v6Ts": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "DeleteOrderLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "SignupLambdaVersionj63xYSXgFGxr94knwjpL4MRxguecaM7dLDTbLI8NbHo": {
+    "SignupLambdaVersionTPcdMo72wXPeHVKKSuPPEi7eyZnjqFY7jYS43D1j24": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "SignupLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
-    "LoginLambdaVersionhShbUsD7oBeWurfRrVkiC0FXPKa08cW1HM6bkfwY": {
+    "LoginLambdaVersionHywtGgq8FpNWeJl0xd6xUdIpspoX47Om9arK8To": {
       "Type": "AWS::Lambda::Version",
       "DeletionPolicy": "Retain",
       "Properties": {
         "FunctionName": {
           "Ref": "LoginLambdaFunction"
         },
-        "CodeSha256": "QyZhagYEx/vtlAWECZ/U4xiN/lpit5UOr+q1nk8xKLU="
+        "CodeSha256": "fFuCkqxI6mTl6/c4WHjTOinx6UkoDCwCs851bjhXT1Y="
       }
     },
     "ApiGatewayRestApi": {
@@ -1534,7 +1594,7 @@
         "LoginLambdaPermissionApiGateway"
       ]
     },
-    "ApiGatewayDeployment1757324057109": {
+    "ApiGatewayDeployment1757326631831": {
       "Type": "AWS::ApiGateway::Deployment",
       "Properties": {
         "RestApiId": {
@@ -2041,10 +2101,33 @@
         "Name": "sls-customer-order-service-dev-ServerlessDeploymentBucketName"
       }
     },
+    "CommonLibsLambdaLayerQualifiedArn": {
+      "Description": "Current Lambda layer version",
+      "Value": {
+        "Ref": "CommonLibsLambdaLayer"
+      },
+      "Export": {
+        "Name": "sls-customer-order-service-dev-CommonLibsLambdaLayerQualifiedArn"
+      }
+    },
+    "CommonLibsLambdaLayerHash": {
+      "Description": "Current Lambda layer hash",
+      "Value": "212638225d1344e94603bfde67f231f0476030cc",
+      "Export": {
+        "Name": "sls-customer-order-service-dev-CommonLibsLambdaLayerHash"
+      }
+    },
+    "CommonLibsLambdaLayerS3Key": {
+      "Description": "Current Lambda layer S3Key",
+      "Value": "serverless/customer-order-service/dev/1757326286708-2025-09-08T10:11:26.708Z/commonLibs.zip",
+      "Export": {
+        "Name": "sls-customer-order-service-dev-CommonLibsLambdaLayerS3Key"
+      }
+    },
     "CreateCustomerLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "CreateCustomerLambdaVersionYD7SPYqhSUabiybz0Bcr6Cp405l67InB46NTpPxbj8U"
+        "Ref": "CreateCustomerLambdaVersiona5Dwpxsj7ktFBkkwdx9RUzfFPOkG9UyGZMuMi3m8A"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-CreateCustomerLambdaFunctionQualifiedArn"
@@ -2053,7 +2136,7 @@
     "GetCustomerLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "GetCustomerLambdaVersionUsi1qUqATlmWsniVm72KZ9EFBCx3Gx3AzSHeEpPvM"
+        "Ref": "GetCustomerLambdaVersionuYU27gXBc67WrhQo0xSvW44qAuWqzSl6oHvKGp7CXZY"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-GetCustomerLambdaFunctionQualifiedArn"
@@ -2062,7 +2145,7 @@
     "UpdateCustomerLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "UpdateCustomerLambdaVersionT4EIZ2HqznHOgPIBlmEpR3Ebtt4Cae4Z0zgxan4vE"
+        "Ref": "UpdateCustomerLambdaVersiong8qp8utdPoLwR6VZVuNzNb6EykLcrteFvWMihgpJSY"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-UpdateCustomerLambdaFunctionQualifiedArn"
@@ -2071,7 +2154,7 @@
     "DeleteCustomerLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "DeleteCustomerLambdaVersiondknf5CnfCsh30Z4QAK5x2vGF2odKRB5hHxZxj3irzsE"
+        "Ref": "DeleteCustomerLambdaVersionuof4aBJXud3T6Gw7MEytKOPkcHZwh0iJS6P9vjCac"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-DeleteCustomerLambdaFunctionQualifiedArn"
@@ -2080,7 +2163,7 @@
     "CreateOrderLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "CreateOrderLambdaVersionkjwAdEAM5aNffWy3NzAP77ag2NCWSTl01JERs60k"
+        "Ref": "CreateOrderLambdaVersion3SNZCLYEyInIqayjWl8oKnjaOQFuzgISlIEEjV0zbE"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-CreateOrderLambdaFunctionQualifiedArn"
@@ -2089,7 +2172,7 @@
     "GetOrdersByCustomerLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "GetOrdersByCustomerLambdaVersionR4gHrdFiAGoXgj5fny8GUw72dN6PkgVIyK71RA9GP60"
+        "Ref": "GetOrdersByCustomerLambdaVersionoudFGoIoZ4Rsogh8CFNA5z5iH4ds5sL9whNS3Rko"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-GetOrdersByCustomerLambdaFunctionQualifiedArn"
@@ -2098,7 +2181,7 @@
     "UpdateOrderLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "UpdateOrderLambdaVersionitdcZcaY6gUu2IT3BTAhddsgESho3y3Hn7pvDWQRqOs"
+        "Ref": "UpdateOrderLambdaVersioniTkVxktduMfOUx29ye38zJ3C4iCNVYx35YJ94y5Xek"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-UpdateOrderLambdaFunctionQualifiedArn"
@@ -2107,7 +2190,7 @@
     "DeleteOrderLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "DeleteOrderLambdaVersionmoYC4mxsL5UtJHjnDUewqlUQGm69a2uunhBvdQHI048"
+        "Ref": "DeleteOrderLambdaVersionPd94i30VFNaVHXOxPwmQCFCj53XHg1Cr4Oh3v6Ts"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-DeleteOrderLambdaFunctionQualifiedArn"
@@ -2116,7 +2199,7 @@
     "SignupLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "SignupLambdaVersionj63xYSXgFGxr94knwjpL4MRxguecaM7dLDTbLI8NbHo"
+        "Ref": "SignupLambdaVersionTPcdMo72wXPeHVKKSuPPEi7eyZnjqFY7jYS43D1j24"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-SignupLambdaFunctionQualifiedArn"
@@ -2125,7 +2208,7 @@
     "LoginLambdaFunctionQualifiedArn": {
       "Description": "Current Lambda function version",
       "Value": {
-        "Ref": "LoginLambdaVersionhShbUsD7oBeWurfRrVkiC0FXPKa08cW1HM6bkfwY"
+        "Ref": "LoginLambdaVersionHywtGgq8FpNWeJl0xd6xUdIpspoX47Om9arK8To"
       },
       "Export": {
         "Name": "sls-customer-order-service-dev-LoginLambdaFunctionQualifiedArn"
